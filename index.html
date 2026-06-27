@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛡️ Image Encryption Tool | AES-256 Cybersecurity</title>
+  <meta name="description" content="Encrypt and decrypt images securely in your browser using AES-256-GCM encryption, PBKDF2 key derivation, and SHA-256 integrity verification." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #080818;
+      --bg2:       #0d0d22;
+      --bg3:       #12122a;
+      --card:      #161630;
+      --card2:     #1c1c3a;
+      --border:    #2a2a50;
+      --border2:   #3a3a60;
+      --cyan:      #00d4ff;
+      --cyan2:     #00b8e0;
+      --purple:    #7b2fff;
+      --purple2:   #9b4fff;
+      --green:     #00ff88;
+      --green2:    #00cc6a;
+      --red:       #ff4466;
+      --gold:      #ffd700;
+      --gold2:     #ffb800;
+      --text:      #e8e8ff;
+      --muted:     #6b6b9a;
+      --muted2:    #8888b0;
+      --glow-cyan: 0 0 20px rgba(0,212,255,.35);
+      --glow-purp: 0 0 20px rgba(123,47,255,.35);
+      --glow-green:0 0 20px rgba(0,255,136,.3);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated bg grid ──────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── Scrollbar ──────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(8,8,24,.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-accent {
+      height: 3px;
+      background: linear-gradient(90deg, var(--purple), var(--cyan), var(--green));
+    }
+
+    .header-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem; font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      box-shadow: var(--glow-cyan);
+    }
+
+    .badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem; font-weight: 500;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+
+    /* ── Main Container ─────────────────────────────────────────── */
+    .container {
+      max-width: 1200px; margin: 0 auto;
+      padding: 32px 24px;
+      position: relative; z-index: 1;
+    }
+
+    /* ── Hero ───────────────────────────────────────────────────── */
+    .hero {
+      text-align: center;
+      padding: 48px 24px 40px;
+    }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; font-weight: 600;
+      color: var(--cyan);
+      background: rgba(0,212,255,.08);
+      border: 1px solid rgba(0,212,255,.2);
+      border-radius: 20px;
+      padding: 6px 14px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff 0%, var(--cyan) 50%, var(--purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      font-size: 1rem; color: var(--muted2);
+      max-width: 580px; margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+
+    .hero-badges {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    }
+
+    .tech-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem; font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid;
+    }
+
+    .tech-badge.cyan  { color: var(--cyan);   border-color: rgba(0,212,255,.3);   background: rgba(0,212,255,.06); }
+    .tech-badge.purp  { color: var(--purple2); border-color: rgba(123,47,255,.3);  background: rgba(123,47,255,.06); }
+    .tech-badge.green { color: var(--green);   border-color: rgba(0,255,136,.3);   background: rgba(0,255,136,.06); }
+    .tech-badge.gold  { color: var(--gold);    border-color: rgba(255,215,0,.3);   background: rgba(255,215,0,.06); }
+
+    /* ── Tabs ───────────────────────────────────────────────────── */
+    .tabs-wrapper {
+      display: flex; gap: 4px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem; font-weight: 600;
+      padding: 10px 16px;
+      border: none; cursor: pointer;
+      border-radius: 9px;
+      transition: all .2s ease;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--card); }
+
+    .tab-btn.active {
+      color: var(--cyan);
+      background: var(--card);
+      box-shadow: inset 0 0 0 1px var(--border2), var(--glow-cyan);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* ── Card ───────────────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: border-color .2s;
+    }
+
+    .card:hover { border-color: var(--border2); }
+
+    .card-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem; font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px; height: 14px;
+      background: linear-gradient(180deg, var(--cyan), var(--purple));
+      border-radius: 2px;
+    }
+
+    /* ── Grid ───────────────────────────────────────────────────── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* ── Drop Zone ──────────────────────────────────────────────── */
+    .dropzone {
+      border: 2px dashed var(--border2);
+      border-radius: 12px;
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .25s ease;
+      background: var(--bg2);
+      position: relative;
+    }
+
+    .dropzone:hover, .dropzone.drag-over {
+      border-color: var(--cyan);
+      background: rgba(0,212,255,.04);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .dropzone input[type=file] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer;
+      width: 100%; height: 100%;
+    }
+
+    .dropzone-icon {
+      font-size: 2.4rem; margin-bottom: 10px;
+      display: block;
+      filter: drop-shadow(0 0 8px rgba(0,212,255,.4));
+    }
+
+    .dropzone p { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+    .dropzone span { color: var(--cyan); font-weight: 600; }
+
+    /* ── Form Elements ──────────────────────────────────────────── */
+    label {
+      display: block;
+      font-size: .78rem; font-weight: 600;
+      color: var(--muted2);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    input[type=text], input[type=password] {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .88rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    input[type=text]:focus, input[type=password]:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(123,47,255,.15);
+    }
+
+    .input-suffix {
+      position: absolute; right: 10px; top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--muted);
+      font-size: .85rem;
+      transition: color .2s;
+      background: none; border: none;
+      padding: 4px 6px;
+      z-index: 2;
+    }
+    .input-suffix:hover { color: var(--cyan); }
+
+    /* ── Buttons ────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .85rem; font-weight: 700;
+      padding: 11px 22px;
+      border: none; border-radius: 9px;
+      cursor: pointer;
+      transition: all .2s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0,212,255,.25);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(0,212,255,.4);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--green2), #00aa55);
+      color: #000;
+      box-shadow: 0 4px 16px rgba(0,255,136,.2);
+    }
+    .btn-success:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(0,255,136,.35);
+    }
+
+    .btn-ghost {
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      color: #000;
+    }
+    .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,215,0,.3); }
+
+    .btn-full { width: 100%; padding: 14px; font-size: .95rem; }
+
+    .btn:disabled {
+      opacity: .4; cursor: not-allowed;
+      transform: none !important; box-shadow: none !important;
+    }
+
+    /* ── Strength Meter ─────────────────────────────────────────── */
+    .strength-wrap { margin-bottom: 16px; }
+
+    .strength-bar-bg {
+      height: 6px; border-radius: 3px;
+      background: var(--bg2);
+      margin-bottom: 6px; overflow: hidden;
+    }
+
+    .strength-bar-fill {
+      height: 100%; border-radius: 3px;
+      transition: width .4s ease, background .4s ease;
+      width: 0%;
+      background: var(--red);
+    }
+
+    .strength-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; font-weight: 700;
+    }
+
+    /* ── Progress ───────────────────────────────────────────────── */
+    .progress-wrap {
+      margin: 16px 0;
+      display: none;
+    }
+    .progress-wrap.visible { display: block; }
+
+    .progress-bar-bg {
+      height: 8px; border-radius: 4px;
+      background: var(--bg2);
+      overflow: hidden; margin-bottom: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%; border-radius: 4px;
+      background: linear-gradient(90deg, var(--purple), var(--cyan));
+      transition: width .3s ease;
+      width: 0%;
+      box-shadow: 0 0 10px rgba(0,212,255,.5);
+    }
+
+    .progress-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .78rem; color: var(--muted);
+      min-height: 18px;
+    }
+
+    /* ── Preview Panel ──────────────────────────────────────────── */
+    .preview-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      position: sticky; top: 90px;
+    }
+
+    .preview-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; font-weight: 700;
+      color: var(--purple2);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 14px;
+    }
+
+    .preview-box {
+      width: 100%; aspect-ratio: 4/3;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .preview-box img {
+      max-width: 100%; max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .preview-placeholder {
+      text-align: center;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .preview-placeholder span { font-size: 2rem; display: block; margin-bottom: 6px; }
+
+    .noise-canvas { width: 100%; height: 100%; display: block; }
+
+    .file-info-row {
+      display: flex; justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem; color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .file-info-val { color: var(--text); font-weight: 500; }
+
+    .hash-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+
+    .hash-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .68rem; color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .hash-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .68rem; color: var(--green);
+      word-break: break-all; line-height: 1.5;
+    }
+
+    /* ── Alert / Status ─────────────────────────────────────────── */
+    .alert {
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-top: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      display: flex; align-items: flex-start; gap: 10px;
+      display: none;
+    }
+
+    .alert.visible { display: flex; }
+    .alert.success { background: rgba(0,255,136,.08); border: 1px solid rgba(0,255,136,.25); color: var(--green); }
+    .alert.error   { background: rgba(255,68,102,.08); border: 1px solid rgba(255,68,102,.25); color: var(--red); }
+    .alert.info    { background: rgba(0,212,255,.08);  border: 1px solid rgba(0,212,255,.2);  color: var(--cyan); }
+    .alert.warn    { background: rgba(255,215,0,.08);  border: 1px solid rgba(255,215,0,.2);  color: var(--gold); }
+
+    /* ── Download Button ────────────────────────────────────────── */
+    .download-btn {
+      display: none;
+      width: 100%;
+      margin-top: 12px;
+      text-align: center;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--green2), #00aa55);
+      color: #000;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .88rem; font-weight: 700;
+      border-radius: 9px;
+      cursor: pointer;
+      border: none;
+      transition: all .2s;
+      box-shadow: 0 4px 16px rgba(0,255,136,.2);
+    }
+    .download-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,255,136,.35); }
+    .download-btn.visible { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+    /* ── Key Manager ────────────────────────────────────────────── */
+    .km-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 720px) { .km-grid { grid-template-columns: 1fr; } }
+
+    .gen-output {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem; color: var(--cyan);
+      word-break: break-all; line-height: 1.6;
+      min-height: 52px;
+      margin-bottom: 10px;
+    }
+
+    .slider-wrap { margin-bottom: 16px; }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%; height: 6px;
+      background: var(--border);
+      border-radius: 3px; outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--cyan);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(0,212,255,.5);
+    }
+
+    .slider-label {
+      display: flex; justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .78rem; color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* ── About Tab ──────────────────────────────────────────────── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 720px) { .about-grid { grid-template-columns: 1fr; } }
+
+    .algo-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      transition: border-color .2s, transform .2s;
+    }
+
+    .algo-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+
+    .algo-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
+
+    .algo-card h3 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .88rem; font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .algo-card p {
+      font-size: .82rem; color: var(--muted2);
+      line-height: 1.7;
+    }
+
+    .algo-card ul {
+      margin: 8px 0 0 16px;
+      font-size: .8rem; color: var(--muted2);
+      line-height: 1.8;
+    }
+
+    .file-format-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      line-height: 2;
+      color: var(--muted2);
+    }
+
+    .file-format-box .row { display: flex; gap: 16px; }
+    .file-format-box .col1 { color: var(--cyan); min-width: 100px; }
+    .file-format-box .col2 { color: var(--gold); min-width: 70px; }
+    .file-format-box .col3 { color: var(--muted2); }
+
+    /* ── Footer ─────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 60px;
+      padding: 24px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; color: var(--muted);
+    }
+
+    footer span { color: var(--cyan); }
+
+    /* ── Integrity Badge ────────────────────────────────────────── */
+    .integrity-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem; font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .integrity-badge.pass {
+      background: rgba(0,255,136,.1);
+      border: 1px solid rgba(0,255,136,.3);
+      color: var(--green);
+    }
+
+    .integrity-badge.fail {
+      background: rgba(255,68,102,.1);
+      border: 1px solid rgba(255,68,102,.3);
+      color: var(--red);
+    }
+
+    /* ── Divider ────────────────────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    /* ── Btn row ────────────────────────────────────────────────── */
+    .btn-row {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    /* ── Glowing section num ────────────────────────────────────── */
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      border-radius: 50%;
+      font-size: .72rem; font-weight: 700; color: #fff;
+      flex-shrink: 0;
+      margin-right: 8px;
+    }
+
+    .section-header {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem; font-weight: 700;
+      color: var(--muted2);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 12px;
+      margin-top: 20px;
+      display: flex; align-items: center;
+    }
+
+    /* ── Animations ─────────────────────────────────────────────── */
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 10px rgba(0,212,255,.2); }
+      50%       { box-shadow: 0 0 24px rgba(0,212,255,.5); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    .encrypting { animation: pulse-glow 1.5s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────────────── -->
+<header>
+  <div class="header-accent"></div>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🛡️</div>
+      <span>ImageCrypt</span>
+    </div>
+    <div class="badge">AES-256-GCM · PBKDF2 · SHA-256</div>
+  </div>
+</header>
+
+<!-- ── Hero ───────────────────────────────────────────────────────── -->
+<div class="container">
+  <div class="hero">
+    <div class="hero-tag">🔐 Military-Grade Encryption</div>
+    <h1>Secure Image Encryption<br/>& Decryption Tool</h1>
+    <p>Protect your sensitive images with AES-256-GCM encryption, PBKDF2 key derivation, and SHA-256 integrity verification — all processed securely in your browser.</p>
+    <div class="hero-badges">
+      <span class="tech-badge cyan">AES-256-GCM</span>
+      <span class="tech-badge purp">PBKDF2-HMAC-SHA256</span>
+      <span class="tech-badge green">SHA-256 Integrity</span>
+      <span class="tech-badge gold">100% Client-Side</span>
+    </div>
+  </div>
+
+  <!-- ── Tabs ─────────────────────────────────────────────────────── -->
+  <div class="tabs-wrapper" role="tablist">
+    <button class="tab-btn active" onclick="switchTab('encrypt')" id="tab-encrypt" role="tab">🔒 Encrypt</button>
+    <button class="tab-btn" onclick="switchTab('decrypt')" id="tab-decrypt" role="tab">🔓 Decrypt</button>
+    <button class="tab-btn" onclick="switchTab('keymgr')" id="tab-keymgr" role="tab">🗝️ Key Manager</button>
+    <button class="tab-btn" onclick="switchTab('about')" id="tab-about" role="tab">ℹ️ About</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!--  ENCRYPT TAB                                                   -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="tab-pane active" id="pane-encrypt">
+    <div class="grid-2">
+      <!-- Controls -->
+      <div>
+        <!-- Step 1: Upload -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">① Select Image File</div>
+          <div class="dropzone" id="enc-dropzone">
+            <input type="file" id="enc-file-input" accept="image/*" onchange="onEncFileSelect(event)" />
+            <span class="dropzone-icon">🖼️</span>
+            <p><span>Click to browse</span> or drag & drop an image<br/>
+               Supports: PNG, JPG, BMP, GIF, WEBP, TIFF</p>
+          </div>
+          <!-- Change / Clear button — shown after file is selected -->
+          <div id="enc-clear-bar" style="display:none;margin-top:12px;display:none;align-items:center;justify-content:space-between;gap:10px">
+            <span id="enc-selected-name" style="font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px"></span>
+            <button class="btn btn-ghost" onclick="clearEnc()" style="flex-shrink:0;padding:7px 14px;font-size:.8rem">🔄 Change Image</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Password -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">② Encryption Password</div>
+
+          <label for="enc-password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="enc-password" placeholder="Enter a strong password…"
+                   oninput="updateStrength('enc-password','enc-strength-bar','enc-strength-label')"
+                   autocomplete="new-password" />
+            <button class="input-suffix" onclick="togglePw('enc-password', this)" title="Show/Hide">👁️</button>
+          </div>
+
+          <div class="strength-wrap">
+            <div class="strength-bar-bg">
+              <div class="strength-bar-fill" id="enc-strength-bar"></div>
+            </div>
+            <div class="strength-label" id="enc-strength-label" style="color:var(--muted)">Enter a password to assess strength</div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-ghost" onclick="generatePassword('enc-password','enc-strength-bar','enc-strength-label')">
+              🎲 Generate Strong Password
+            </button>
+            <button class="btn btn-ghost" id="enc-copy-pw-btn" onclick="copyPassword('enc-password')" style="display:none">
+              📋 Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Encrypt -->
+        <div class="card">
+          <div class="card-title">③ Encrypt Image</div>
+          <button class="btn btn-primary btn-full" id="enc-btn" onclick="doEncrypt()" disabled>
+            🔒 ENCRYPT IMAGE
+          </button>
+
+          <div class="progress-wrap" id="enc-progress">
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="enc-prog-fill"></div>
+            </div>
+            <div class="progress-status" id="enc-status">Initializing…</div>
+          </div>
+
+          <div class="alert" id="enc-alert"></div>
+
+          <button class="download-btn" id="enc-download" onclick="downloadEncrypted()">
+            ⬇️ Download Encrypted File (.enc)
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="preview-panel">
+        <div class="preview-title">📸 Image Preview</div>
+
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);margin-bottom:6px;">Original</div>
+        <div class="preview-box" id="enc-orig-preview">
+          <div class="preview-placeholder">
+            <span>🖼️</span>No image selected
+          </div>
+        </div>
+
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);margin-bottom:6px;margin-top:14px;">After Encryption</div>
+        <div class="preview-box" id="enc-enc-preview">
+          <div class="preview-placeholder">
+            <span>🔐</span>Encrypted view
+          </div>
+        </div>
+
+        <div class="hash-box" id="enc-hash-box" style="display:none">
+          <div class="hash-label">SHA-256 (original file)</div>
+          <div class="hash-val" id="enc-hash-val">—</div>
+        </div>
+
+        <div id="enc-file-meta" style="margin-top:14px;display:none">
+          <div class="file-info-row">
+            <span>Filename</span>
+            <span class="file-info-val" id="enc-meta-name">—</span>
+          </div>
+          <div class="file-info-row">
+            <span>Size</span>
+            <span class="file-info-val" id="enc-meta-size">—</span>
+          </div>
+          <div class="file-info-row">
+            <span>Format</span>
+            <span class="file-info-val" id="enc-meta-type">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!--  DECRYPT TAB                                                   -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="tab-pane" id="pane-decrypt">
+    <div class="grid-2">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">① Select Encrypted File</div>
+          <div class="dropzone" id="dec-dropzone">
+            <input type="file" id="dec-file-input" accept=".enc" onchange="onDecFileSelect(event)" />
+            <span class="dropzone-icon">🔐</span>
+            <p><span>Click to browse</span> or drag & drop<br/>Select an <strong>.enc</strong> encrypted file</p>
+          </div>
+          <!-- Change / Clear button — shown after file is selected -->
+          <div id="dec-clear-bar" style="display:none;margin-top:12px;align-items:center;justify-content:space-between;gap:10px">
+            <span id="dec-selected-name" style="font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px"></span>
+            <button class="btn btn-ghost" onclick="clearDec()" style="flex-shrink:0;padding:7px 14px;font-size:.8rem">🔄 Change File</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">② Decryption Password</div>
+          <label for="dec-password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="dec-password" placeholder="Enter the decryption password…"
+                   autocomplete="current-password" />
+            <button class="input-suffix" onclick="togglePw('dec-password', this)" title="Show/Hide">👁️</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">③ Decrypt Image</div>
+          <button class="btn btn-success btn-full" id="dec-btn" onclick="doDecrypt()" disabled>
+            🔓 DECRYPT IMAGE
+          </button>
+
+          <div class="progress-wrap" id="dec-progress">
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="dec-prog-fill"
+                   style="background:linear-gradient(90deg,var(--green2),var(--cyan))"></div>
+            </div>
+            <div class="progress-status" id="dec-status">Initializing…</div>
+          </div>
+
+          <div class="alert" id="dec-alert"></div>
+          <div id="dec-integrity-badge" style="display:none"></div>
+
+          <button class="download-btn" id="dec-download" onclick="downloadDecrypted()">
+            ⬇️ Download Decrypted Image
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="preview-panel">
+        <div class="preview-title">🔍 Decryption Preview</div>
+
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);margin-bottom:6px;">Encrypted (Unreadable)</div>
+        <div class="preview-box" id="dec-enc-preview">
+          <div class="preview-placeholder"><span>📁</span>No file selected</div>
+        </div>
+
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--muted);margin-bottom:6px;margin-top:14px;">Decrypted (Restored)</div>
+        <div class="preview-box" id="dec-dec-preview">
+          <div class="preview-placeholder"><span>🖼️</span>Awaiting decryption</div>
+        </div>
+
+        <div class="hash-box" id="dec-hash-box" style="display:none">
+          <div class="hash-label">SHA-256 (restored file)</div>
+          <div class="hash-val" id="dec-hash-val">—</div>
+        </div>
+
+        <div id="dec-file-meta" style="margin-top:14px;display:none">
+          <div class="file-info-row">
+            <span>Encrypted File</span>
+            <span class="file-info-val" id="dec-meta-name">—</span>
+          </div>
+          <div class="file-info-row">
+            <span>Size</span>
+            <span class="file-info-val" id="dec-meta-size">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!--  KEY MANAGER TAB                                               -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="tab-pane" id="pane-keymgr">
+    <div class="km-grid">
+      <!-- Password Generator -->
+      <div class="card">
+        <div class="card-title">🎲 Password Generator</div>
+
+        <div class="slider-wrap">
+          <div class="slider-label">
+            <span>Password Length</span>
+            <span id="pw-len-display">24 characters</span>
+          </div>
+          <input type="range" id="pw-length" min="8" max="64" value="24"
+                 oninput="document.getElementById('pw-len-display').textContent=this.value+' characters'" />
+        </div>
+
+        <div class="gen-output" id="km-pw-output">Click Generate to create a password…</div>
+
+        <div class="strength-wrap">
+          <div class="strength-bar-bg">
+            <div class="strength-bar-fill" id="km-strength-bar"></div>
+          </div>
+          <div class="strength-label" id="km-strength-label" style="color:var(--muted)">—</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-gold" onclick="kmGenPassword()">🎲 Generate</button>
+          <button class="btn btn-ghost" onclick="kmCopyPassword()">📋 Copy</button>
+          <button class="btn btn-ghost" onclick="kmDownloadPassword()">💾 Save as .key</button>
+        </div>
+      </div>
+
+      <!-- AES Key Generator -->
+      <div class="card">
+        <div class="card-title">⚡ AES-256 Key Generator</div>
+        <p style="font-size:.82rem;color:var(--muted2);margin-bottom:16px;line-height:1.6">
+          Generate a cryptographically random 256-bit AES key using <code style="color:var(--cyan)">crypto.getRandomValues()</code>.
+        </p>
+
+        <div class="gen-output" id="km-key-output" style="color:var(--green);font-size:.75rem">
+          Click Generate to create a key…
+        </div>
+
+        <div class="btn-row" style="margin-bottom:20px">
+          <button class="btn btn-primary" onclick="kmGenKey()">⚡ Generate Key</button>
+          <button class="btn btn-ghost" onclick="kmCopyKey()">📋 Copy Hex</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Password Checker -->
+        <div class="card-title" style="margin-top:14px">🔍 Password Strength Checker</div>
+        <div class="input-wrap">
+          <input type="password" id="km-check-pw" placeholder="Type any password to assess…"
+                 oninput="updateStrength('km-check-pw','km-check-bar','km-check-label')" />
+          <button class="input-suffix" onclick="togglePw('km-check-pw',this)">👁️</button>
+        </div>
+        <div class="strength-wrap">
+          <div class="strength-bar-bg">
+            <div class="strength-bar-fill" id="km-check-bar"></div>
+          </div>
+          <div class="strength-label" id="km-check-label" style="color:var(--muted)">—</div>
+        </div>
+
+        <div style="font-size:.78rem;color:var(--muted2);line-height:1.9;margin-top:6px">
+          ✔ Min 16 characters &nbsp;✔ Uppercase & lowercase<br/>
+          ✔ Numbers (0–9) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✔ Special chars (!@#$%)<br/>
+          ✔ Avoid dictionary words &nbsp;✔ Never reuse passwords
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!--  ABOUT TAB                                                     -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="tab-pane" id="pane-about">
+    <div class="card" style="margin-bottom:24px;text-align:center;padding:36px">
+      <div style="font-size:3rem;margin-bottom:12px">🛡️</div>
+      <h2 style="font-size:1.6rem;margin-bottom:8px;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
+        Image Encryption Tool
+      </h2>
+      <p style="color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:.82rem">
+        v1.0 · Cybersecurity Project · 100% Client-Side · No data leaves your browser
+      </p>
+    </div>
+
+    <div class="about-grid">
+      <div class="algo-card" style="border-color:rgba(0,212,255,.2)">
+        <span class="algo-icon">🔒</span>
+        <h3 style="color:var(--cyan)">AES-256-GCM Encryption</h3>
+        <p>Advanced Encryption Standard with 256-bit key in Galois/Counter Mode.</p>
+        <ul>
+          <li>256-bit key — government & military standard</li>
+          <li>GCM mode provides authenticated encryption (AEAD)</li>
+          <li>Built-in tamper detection (auth tag)</li>
+          <li>12-byte random IV per encryption</li>
+        </ul>
+      </div>
+
+      <div class="algo-card" style="border-color:rgba(123,47,255,.2)">
+        <span class="algo-icon">🔑</span>
+        <h3 style="color:var(--purple2)">PBKDF2-HMAC-SHA256</h3>
+        <p>Password-Based Key Derivation Function 2 with HMAC-SHA256.</p>
+        <ul>
+          <li>310,000 iterations (OWASP 2023 recommendation)</li>
+          <li>16-byte random salt per encryption</li>
+          <li>Transforms passwords into 256-bit AES keys</li>
+          <li>Resistant to brute-force & rainbow table attacks</li>
+        </ul>
+      </div>
+
+      <div class="algo-card" style="border-color:rgba(0,255,136,.2)">
+        <span class="algo-icon">✅</span>
+        <h3 style="color:var(--green)">SHA-256 Integrity Check</h3>
+        <p>Cryptographic hash function for data integrity verification.</p>
+        <ul>
+          <li>SHA-256 digest of original image embedded in file</li>
+          <li>Recomputed on decryption and compared</li>
+          <li>Detects any corruption or tampering</li>
+          <li>Provides authenticity guarantees</li>
+        </ul>
+      </div>
+
+      <div class="algo-card" style="border-color:rgba(255,215,0,.2)">
+        <span class="algo-icon">🌐</span>
+        <h3 style="color:var(--gold)">Web Crypto API</h3>
+        <p>Native browser cryptography — no third-party libraries.</p>
+        <ul>
+          <li>Built into all modern browsers (Chrome, Firefox, Edge, Safari)</li>
+          <li>Hardware-accelerated where available</li>
+          <li>FIPS 140-2 compliant implementations</li>
+          <li>No data ever sent to any server</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:24px">
+      <div class="card-title">📁 Encrypted File Format (.enc)</div>
+      <div class="file-format-box">
+        <div class="row"><span class="col1">MAGIC</span><span class="col2">8 bytes</span><span class="col3">"IMGCRYPT" — file type identifier</span></div>
+        <div class="row"><span class="col1">VERSION</span><span class="col2">1 byte</span><span class="col3">File format version (0x01)</span></div>
+        <div class="row"><span class="col1">SALT</span><span class="col2">16 bytes</span><span class="col3">Random PBKDF2 salt (unique per file)</span></div>
+        <div class="row"><span class="col1">IV</span><span class="col2">12 bytes</span><span class="col3">Random AES-GCM IV (unique per file)</span></div>
+        <div class="row"><span class="col1">SHA256</span><span class="col2">32 bytes</span><span class="col3">SHA-256 digest of original plaintext</span></div>
+        <div class="row"><span class="col1">EXT_LEN</span><span class="col2">1 byte</span><span class="col3">Length of original file extension</span></div>
+        <div class="row"><span class="col1">EXT</span><span class="col2">N bytes</span><span class="col3">Original extension e.g. ".png", ".jpg"</span></div>
+        <div class="row"><span class="col1">DATA_LEN</span><span class="col2">8 bytes</span><span class="col3">Length of encrypted data (big-endian)</span></div>
+        <div class="row"><span class="col1">DATA</span><span class="col2">… bytes</span><span class="col3">AES-256-GCM ciphertext + auth tag</span></div>
+      </div>
+    </div>
+  </div>
+</div><!-- /container -->
+
+<footer>
+  <span>🛡️ ImageCrypt</span> — All encryption is performed locally in your browser.
+  Your images are <span>never uploaded</span> to any server. · AES-256-GCM · PBKDF2 · SHA-256
+</footer>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!--  JAVASCRIPT                                                        -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<script>
+"use strict";
+
+/* ── Constants ──────────────────────────────────────────────────── */
+const MAGIC        = new TextEncoder().encode('IMGCRYPT'); // 8 bytes
+const VERSION      = 0x01;
+const SALT_SIZE    = 16;
+const IV_SIZE      = 12;
+const HASH_SIZE    = 32;
+const PBKDF2_ITER  = 310_000;
+
+/* ── State ──────────────────────────────────────────────────────── */
+let encFileData = null, encFileName = null, encFileExt = null;
+let decFileData = null, decFileName = null;
+let encResult   = null;
+let decResult   = null, decResultExt = null;
+let kmLastPw    = '';
+let kmLastKeyHex = '';
+
+/* ── Tab Switching ──────────────────────────────────────────────── */
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('pane-' + name).classList.add('active');
+}
+
+/* ── Crypto Helpers ─────────────────────────────────────────────── */
+async function deriveKey(password, salt) {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']
+  );
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: PBKDF2_ITER, hash: 'SHA-256' },
+    keyMaterial,
+    { name: 'AES-GCM', length: 256 },
+    false, ['encrypt', 'decrypt']
+  );
+}
+
+async function sha256(data) {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+}
+
+function hexOf(bytes) {
+  return Array.from(bytes).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(2) + ' MB';
+}
+
+/* ── Build / Parse .enc format ──────────────────────────────────── */
+function buildEncFile(salt, iv, hashBytes, ext, cipherBytes) {
+  const extBytes = new TextEncoder().encode(ext);
+  const totalLen = 8 + 1 + SALT_SIZE + IV_SIZE + HASH_SIZE + 1 + extBytes.length + 8 + cipherBytes.length;
+  const buf = new Uint8Array(totalLen);
+  const view = new DataView(buf.buffer);
+  let off = 0;
+
+  buf.set(MAGIC, off);               off += 8;
+  buf[off++] = VERSION;
+  buf.set(salt, off);                off += SALT_SIZE;
+  buf.set(iv, off);                  off += IV_SIZE;
+  buf.set(hashBytes, off);           off += HASH_SIZE;
+  buf[off++] = extBytes.length;
+  buf.set(extBytes, off);            off += extBytes.length;
+  view.setBigUint64(off, BigInt(cipherBytes.length), false); off += 8;
+  buf.set(cipherBytes, off);
+  return buf;
+}
+
+function parseEncFile(data) {
+  let off = 0;
+  const magic = data.slice(off, off + 8); off += 8;
+  if (new TextDecoder().decode(magic) !== 'IMGCRYPT')
+    throw new Error('Invalid file: not an IMGCRYPT encrypted file.');
+
+  const version = data[off++];
+  if (version !== VERSION)
+    throw new Error(`Unsupported file version: ${version}`);
+
+  const salt      = data.slice(off, off + SALT_SIZE);   off += SALT_SIZE;
+  const iv        = data.slice(off, off + IV_SIZE);      off += IV_SIZE;
+  const hashBytes = data.slice(off, off + HASH_SIZE);   off += HASH_SIZE;
+  const extLen    = data[off++];
+  const ext       = new TextDecoder().decode(data.slice(off, off + extLen)); off += extLen;
+  const view      = new DataView(data.buffer, data.byteOffset);
+  const dataLen   = Number(view.getBigUint64(off, false)); off += 8;
+  const cipher    = data.slice(off, off + dataLen);
+
+  return { salt, iv, hashBytes, ext, cipher };
+}
+
+/* ── Encrypt ────────────────────────────────────────────────────── */
+async function doEncrypt() {
+  if (!encFileData) { showAlert('enc-alert','warn','⚠️ Please select an image file first.'); return; }
+  const pw = document.getElementById('enc-password').value.trim();
+  if (pw.length < 6) { showAlert('enc-alert','warn','⚠️ Password must be at least 6 characters.'); return; }
+
+  const btn = document.getElementById('enc-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Encrypting…';
+
+  showProgress('enc-progress','enc-prog-fill','enc-status', 5, 'Generating salt & IV…');
+  hideAlert('enc-alert');
+  document.getElementById('enc-download').classList.remove('visible');
+
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(SALT_SIZE));
+    const iv   = crypto.getRandomValues(new Uint8Array(IV_SIZE));
+
+    setProgress('enc-prog-fill','enc-status', 20, 'Deriving key (PBKDF2 × 310,000)…');
+    const key = await deriveKey(pw, salt);
+
+    setProgress('enc-prog-fill','enc-status', 45, 'Computing SHA-256 hash…');
+    const hashBytes = await sha256(encFileData);
+
+    setProgress('enc-prog-fill','enc-status', 60, 'Encrypting with AES-256-GCM…');
+    const cipherBuf = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, encFileData);
+    const cipherBytes = new Uint8Array(cipherBuf);
+
+    setProgress('enc-prog-fill','enc-status', 85, 'Building .enc file…');
+    encResult = buildEncFile(salt, iv, hashBytes, encFileExt, cipherBytes);
+
+    setProgress('enc-prog-fill','enc-status', 100, '✅ Encryption complete!');
+
+    // Encrypted preview (noise)
+    drawNoise('enc-enc-preview');
+
+    showAlert('enc-alert','success',
+      `✅ Image encrypted successfully!\n` +
+      `Original: ${formatSize(encFileData.byteLength)}  →  Encrypted: ${formatSize(encResult.byteLength)}\n` +
+      `SHA-256: ${hexOf(hashBytes).substring(0,32)}…\n` +
+      `⚠️ Keep your password safe — it cannot be recovered!`
+    );
+
+    document.getElementById('enc-download').classList.add('visible');
+
+  } catch(e) {
+    showAlert('enc-alert','error','❌ Encryption failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🔒 ENCRYPT IMAGE';
+  }
+}
+
+/* ── Decrypt ────────────────────────────────────────────────────── */
+async function doDecrypt() {
+  if (!decFileData) { showAlert('dec-alert','warn','⚠️ Please select an encrypted .enc file first.'); return; }
+  const pw = document.getElementById('dec-password').value.trim();
+  if (!pw) { showAlert('dec-alert','warn','⚠️ Please enter the decryption password.'); return; }
+
+  const btn = document.getElementById('dec-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Decrypting…';
+
+  showProgress('dec-progress','dec-prog-fill','dec-status', 5, 'Parsing encrypted file…');
+  hideAlert('dec-alert');
+  document.getElementById('dec-download').classList.remove('visible');
+  document.getElementById('dec-integrity-badge').style.display = 'none';
+  document.getElementById('dec-hash-box').style.display = 'none';
+
+  try {
+    const parsed = parseEncFile(decFileData);
+
+    setProgress('dec-prog-fill','dec-status', 25, 'Deriving key (PBKDF2 × 310,000)…');
+    const key = await deriveKey(pw, parsed.salt);
+
+    setProgress('dec-prog-fill','dec-status', 55, 'Decrypting with AES-256-GCM…');
+    let plainBuf;
+    try {
+      plainBuf = await crypto.subtle.decrypt({ name:'AES-GCM', iv: parsed.iv }, key, parsed.cipher);
+    } catch(_) {
+      throw new Error('Wrong password or corrupted file — decryption failed.');
+    }
+
+    const plainBytes = new Uint8Array(plainBuf);
+
+    setProgress('dec-prog-fill','dec-status', 80, 'Verifying SHA-256 integrity…');
+    const hashNow = await sha256(plainBytes);
+    const hashMatch = hashNow.every((b,i) => b === parsed.hashBytes[i]);
+
+    if (!hashMatch) throw new Error('Integrity check FAILED — file may be tampered with.');
+
+    setProgress('dec-prog-fill','dec-status', 100, '✅ Decryption & integrity verified!');
+
+    decResult = plainBuf;
+    decResultExt = parsed.ext;
+
+    // Show restored image preview
+    const blob = new Blob([plainBytes], { type: mimeForExt(parsed.ext) });
+    const url  = URL.createObjectURL(blob);
+    document.getElementById('dec-dec-preview').innerHTML = `<img src="${url}" alt="Decrypted image" />`;
+
+    // Hash display
+    const hashHex = hexOf(hashNow);
+    document.getElementById('dec-hash-val').textContent = hashHex.match(/.{1,8}/g).join(' ');
+    document.getElementById('dec-hash-box').style.display = 'block';
+
+    // Integrity badge
+    const badge = document.getElementById('dec-integrity-badge');
+    badge.innerHTML = `<div class="integrity-badge pass">✅ INTEGRITY VERIFIED — File is authentic</div>`;
+    badge.style.display = 'block';
+
+    showAlert('dec-alert','success',
+      `✅ Decryption successful!\nIntegrity Check: PASSED ✅\nRestored format: ${parsed.ext}\nSHA-256: ${hashHex.substring(0,32)}…`
+    );
+
+    document.getElementById('dec-download').classList.add('visible');
+
+  } catch(e) {
+    const badge = document.getElementById('dec-integrity-badge');
+    badge.innerHTML = `<div class="integrity-badge fail">❌ INTEGRITY FAILED</div>`;
+    badge.style.display = 'block';
+    showAlert('dec-alert','error','❌ ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🔓 DECRYPT IMAGE';
+  }
+}
+
+/* ── File Handlers ──────────────────────────────────────────────── */
+function onEncFileSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  encFileName = file.name;
+  encFileExt  = '.' + file.name.split('.').pop().toLowerCase();
+
+  const reader = new FileReader();
+  reader.onload = async e => {
+    encFileData = new Uint8Array(e.target.result);
+
+    // Preview
+    const blob = new Blob([encFileData], { type: file.type });
+    const url  = URL.createObjectURL(blob);
+    document.getElementById('enc-orig-preview').innerHTML = `<img src="${url}" alt="${file.name}" />`;
+
+    // Meta
+    document.getElementById('enc-meta-name').textContent = file.name;
+    document.getElementById('enc-meta-size').textContent = formatSize(file.size);
+    document.getElementById('enc-meta-type').textContent = file.type || encFileExt.toUpperCase();
+    document.getElementById('enc-file-meta').style.display = 'block';
+
+    // Hash
+    const h = hexOf(await sha256(encFileData));
+    document.getElementById('enc-hash-val').textContent = h.match(/.{1,8}/g).join(' ');
+    document.getElementById('enc-hash-box').style.display = 'block';
+
+    document.getElementById('enc-btn').disabled = false;
+    document.getElementById('enc-enc-preview').innerHTML = '<div class="preview-placeholder"><span>🔐</span>Will appear after encryption</div>';
+    document.getElementById('enc-download').classList.remove('visible');
+    hideAlert('enc-alert');
+    // Show change-image bar
+    document.getElementById('enc-selected-name').textContent = '📄 ' + file.name;
+    document.getElementById('enc-clear-bar').style.display = 'flex';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function clearEnc() {
+  encFileData = null; encFileName = null; encFileExt = null; encResult = null;
+  document.getElementById('enc-file-input').value = '';
+  document.getElementById('enc-clear-bar').style.display = 'none';
+  document.getElementById('enc-orig-preview').innerHTML = '<div class="preview-placeholder"><span>🖼️</span>No image selected</div>';
+  document.getElementById('enc-enc-preview').innerHTML = '<div class="preview-placeholder"><span>🔐</span>Encrypted view</div>';
+  document.getElementById('enc-hash-box').style.display = 'none';
+  document.getElementById('enc-file-meta').style.display = 'none';
+  document.getElementById('enc-btn').disabled = true;
+  document.getElementById('enc-download').classList.remove('visible');
+  document.getElementById('enc-progress').classList.remove('visible');
+  hideAlert('enc-alert');
+}
+
+function onDecFileSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  decFileName = file.name;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    decFileData = new Uint8Array(e.target.result);
+
+    drawNoise('dec-enc-preview');
+
+    document.getElementById('dec-meta-name').textContent = file.name;
+    document.getElementById('dec-meta-size').textContent = formatSize(file.size);
+    document.getElementById('dec-file-meta').style.display = 'block';
+
+    document.getElementById('dec-btn').disabled = false;
+    document.getElementById('dec-dec-preview').innerHTML = '<div class="preview-placeholder"><span>🖼️</span>Will appear after decryption</div>';
+    document.getElementById('dec-download').classList.remove('visible');
+    document.getElementById('dec-integrity-badge').style.display = 'none';
+    hideAlert('dec-alert');
+    // Show change-file bar
+    document.getElementById('dec-selected-name').textContent = '📄 ' + file.name;
+    document.getElementById('dec-clear-bar').style.display = 'flex';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function clearDec() {
+  decFileData = null; decFileName = null; decResult = null; decResultExt = null;
+  document.getElementById('dec-file-input').value = '';
+  document.getElementById('dec-clear-bar').style.display = 'none';
+  document.getElementById('dec-enc-preview').innerHTML = '<div class="preview-placeholder"><span>📁</span>No file selected</div>';
+  document.getElementById('dec-dec-preview').innerHTML = '<div class="preview-placeholder"><span>🖼️</span>Awaiting decryption</div>';
+  document.getElementById('dec-hash-box').style.display = 'none';
+  document.getElementById('dec-file-meta').style.display = 'none';
+  document.getElementById('dec-btn').disabled = true;
+  document.getElementById('dec-download').classList.remove('visible');
+  document.getElementById('dec-progress').classList.remove('visible');
+  document.getElementById('dec-integrity-badge').style.display = 'none';
+  document.getElementById('dec-password').value = '';
+  hideAlert('dec-alert');
+}
+
+/* ── Download ───────────────────────────────────────────────────── */
+function downloadEncrypted() {
+  if (!encResult) return;
+  const blob = new Blob([encResult], { type: 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (encFileName || 'image').replace(/\.[^.]+$/, '') + '.enc';
+  a.click();
+}
+
+function downloadDecrypted() {
+  if (!decResult) return;
+  const ext  = decResultExt || '.png';
+  const blob = new Blob([decResult], { type: mimeForExt(ext) });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = (decFileName || 'decrypted').replace('.enc','') + '_decrypted' + ext;
+  a.click();
+}
+
+function mimeForExt(ext) {
+  const map = { '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg',
+                '.bmp':'image/bmp', '.gif':'image/gif', '.webp':'image/webp',
+                '.tiff':'image/tiff', '.tif':'image/tiff', '.ico':'image/x-icon' };
+  return map[ext.toLowerCase()] || 'application/octet-stream';
+}
+
+/* ── UI Helpers ─────────────────────────────────────────────────── */
+function showProgress(wrapId, fillId, statusId, pct, msg) {
+  document.getElementById(wrapId).classList.add('visible');
+  document.getElementById(fillId).style.width = pct + '%';
+  document.getElementById(statusId).textContent = msg;
+}
+
+function setProgress(fillId, statusId, pct, msg) {
+  document.getElementById(fillId).style.width = pct + '%';
+  document.getElementById(statusId).textContent = msg;
+}
+
+function showAlert(id, type, msg) {
+  const el = document.getElementById(id);
+  el.className = 'alert ' + type + ' visible';
+  el.style.whiteSpace = 'pre-line';
+  el.textContent = msg;
+}
+
+function hideAlert(id) {
+  document.getElementById(id).classList.remove('visible');
+}
+
+function togglePw(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  inp.type  = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+}
+
+/* ── Noise canvas ───────────────────────────────────────────────── */
+function drawNoise(boxId) {
+  const box = document.getElementById(boxId);
+  box.innerHTML = '';
+  const canvas = document.createElement('canvas');
+  canvas.width  = box.clientWidth  || 300;
+  canvas.height = box.clientHeight || 225;
+  canvas.className = 'noise-canvas';
+  const ctx = canvas.getContext('2d');
+  const id  = ctx.createImageData(canvas.width, canvas.height);
+  for (let i = 0; i < id.data.length; i += 4) {
+    id.data[i]   = Math.random() * 30;
+    id.data[i+1] = Math.random() * 30;
+    id.data[i+2] = 30 + Math.random() * 80;
+    id.data[i+3] = 255;
+  }
+  ctx.putImageData(id, 0, 0);
+  box.appendChild(canvas);
+}
+
+/* ── Password Strength ──────────────────────────────────────────── */
+function strengthScore(pw) {
+  let s = 0;
+  if (pw.length >= 8)  s += 10;
+  if (pw.length >= 12) s += 15;
+  if (pw.length >= 16) s += 15;
+  if (pw.length >= 24) s += 10;
+  if (/[A-Z]/.test(pw)) s += 10;
+  if (/[a-z]/.test(pw)) s += 10;
+  if (/[0-9]/.test(pw)) s += 10;
+  if (/[!@#$%^&*()]/.test(pw)) s += 15;
+  if (new Set(pw).size > 10) s += 5;
+  return Math.min(s, 100);
+}
+
+function strengthLabel(score) {
+  if (score < 30) return ['Very Weak',  '#FF4444'];
+  if (score < 50) return ['Weak',        '#FF8C00'];
+  if (score < 70) return ['Fair',        '#FFD700'];
+  if (score < 85) return ['Strong',      '#44CC44'];
+  return                  ['Very Strong','#00FF88'];
+}
+
+function updateStrength(inputId, barId, labelId) {
+  const pw  = document.getElementById(inputId).value;
+  const score = strengthScore(pw);
+  const [label, color] = strengthLabel(score);
+  const bar = document.getElementById(barId);
+  bar.style.width = score + '%';
+  bar.style.background = color;
+  const lbl = document.getElementById(labelId);
+  lbl.style.color = color;
+  lbl.textContent = pw ? `${label} (${score}/100)` : 'Enter a password to assess strength';
+  if (inputId === 'enc-password') {
+    document.getElementById('enc-copy-pw-btn').style.display = 'inline-flex';
+  }
+}
+
+function generatePassword(inputId, barId, labelId) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{}|;:,.<>?';
+  const arr   = new Uint8Array(24);
+  crypto.getRandomValues(arr);
+  const pw = Array.from(arr, b => chars[b % chars.length]).join('');
+  document.getElementById(inputId).value = pw;
+  document.getElementById(inputId).type  = 'text';
+  updateStrength(inputId, barId, labelId);
+  navigator.clipboard.writeText(pw).catch(()=>{});
+  showAlert('enc-alert', 'info', '✅ Strong password generated & copied to clipboard!');
+}
+
+function copyPassword(inputId) {
+  const val = document.getElementById(inputId).value;
+  if (val) navigator.clipboard.writeText(val).catch(()=>{});
+}
+
+/* ── Key Manager ────────────────────────────────────────────────── */
+function kmGenPassword() {
+  const len   = parseInt(document.getElementById('pw-length').value);
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+';
+  const arr   = new Uint8Array(len);
+  crypto.getRandomValues(arr);
+  kmLastPw = Array.from(arr, b => chars[b % chars.length]).join('');
+  document.getElementById('km-pw-output').textContent = kmLastPw;
+  const score = strengthScore(kmLastPw);
+  const [label, color] = strengthLabel(score);
+  const bar = document.getElementById('km-strength-bar');
+  bar.style.width = score + '%';
+  bar.style.background = color;
+  const lbl = document.getElementById('km-strength-label');
+  lbl.style.color = color;
+  lbl.textContent = `${label} (${score}/100)`;
+}
+
+function kmCopyPassword() {
+  if (kmLastPw) navigator.clipboard.writeText(kmLastPw).catch(()=>{});
+}
+
+function kmDownloadPassword() {
+  if (!kmLastPw) return;
+  const payload = JSON.stringify({
+    version: '1.0', algorithm: 'AES-256-GCM', kdf: 'PBKDF2-HMAC-SHA256',
+    password: kmLastPw, created_at: new Date().toISOString()
+  }, null, 2);
+  const blob = new Blob([payload], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'imagecrypt_key_' + Date.now() + '.json';
+  a.click();
+}
+
+function kmGenKey() {
+  const keyBytes = new Uint8Array(32);
+  crypto.getRandomValues(keyBytes);
+  kmLastKeyHex = hexOf(keyBytes);
+  const report =
+    `Algorithm  : AES-256-GCM\n` +
+    `Key Length : 256 bits (32 bytes)\n` +
+    `KDF        : PBKDF2-HMAC-SHA256\n` +
+    `Iterations : 310,000 (OWASP 2023)\n` +
+    `Hex        : ${kmLastKeyHex}\n` +
+    `Base64     : ${btoa(String.fromCharCode(...keyBytes))}\n` +
+    `Generated  : ${new Date().toISOString()}`;
+  document.getElementById('km-key-output').textContent = report;
+}
+
+function kmCopyKey() {
+  if (kmLastKeyHex) navigator.clipboard.writeText(kmLastKeyHex).catch(()=>{});
+}
+
+/* ── Drag & Drop ────────────────────────────────────────────────── */
+function setupDrop(zoneId, inputId, handler) {
+  const zone  = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', ()  => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+      handler({ target: input });
+    }
+  });
+}
+
+setupDrop('enc-dropzone','enc-file-input', onEncFileSelect);
+setupDrop('dec-dropzone','dec-file-input', onDecFileSelect);
+</script>
+</body>
+</html>
