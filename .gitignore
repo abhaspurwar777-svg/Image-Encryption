@@ -18,6 +18,7 @@ venv.bak/
 *.json
 !requirements.txt
 !package.json
+!vercel.json
 
 # IDEs and editors
 .idea/
@@ -27,3 +28,6 @@ venv.bak/
 *.njsproj
 *.sln
 *.swp
+
+.vercel
+.env*
